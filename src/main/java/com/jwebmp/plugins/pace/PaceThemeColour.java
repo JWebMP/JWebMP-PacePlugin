@@ -17,7 +17,7 @@
 package com.jwebmp.plugins.pace;
 
 /**
- * All custom colours supported by the CDN
+ * All colour variants shipped with the pace-js package
  *
  * @author GedMarc
  * @since 20 Apr 2016

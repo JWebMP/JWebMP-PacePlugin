@@ -1,176 +1,80 @@
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-    <modelVersion>4.0.0</modelVersion>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.1.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 http://maven.apache.org/xsd/maven-4.1.0.xsd">
+    <modelVersion>4.1.0</modelVersion>
     <parent>
-        <groupId>com.guicedee</groupId>
-        <artifactId>dev-kit</artifactId>
-        <version>2.0.0-SNAPSHOT</version>
-        <relativePath>../../../../../../</relativePath>
+        <groupId>com.jwebmp</groupId>
+        <artifactId>parent</artifactId>
+        <version>2.0.3-SNAPSHOT</version>
     </parent>
-    <groupId>com.jwebmp.plugins.javascript</groupId>
-    <artifactId>jwebmp-pace-loader</artifactId>
+
+    <groupId>com.jwebmp.plugins</groupId>
+    <artifactId>pace</artifactId>
     <packaging>jar</packaging>
-    <version>2.0.0-SNAPSHOT</version>
+    <version>2.0.3-SNAPSHOT</version>
     <name>Pace</name>
-    <description>The JWebSwing implementation for Pace Loader</description>
-    <url>https://github.com/GedMarc/JWebSwing-PacePlugin</url>
+    <url>https://github.com/JWebMP/JWebMP-PacePlugin</url>
+    <description>The JWebMP implementation for Pace - automatic page load and request progress indicators, delivered through the pace-js npm package</description>
 
     <issueManagement>
         <system>Github</system>
-        <url>https://github.com/GedMarc/JWebSwing-PacePlugin/issues</url>
+        <url>https://github.com/JWebMP/JWebMP-PacePlugin/issues</url>
     </issueManagement>
 
     <dependencies>
         <dependency>
-            <groupId>com.jwebmp.core</groupId>
+            <groupId>com.jwebmp</groupId>
             <artifactId>jwebmp-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.jwebmp.plugins</groupId>
+            <artifactId>typescript-client</artifactId>
+        </dependency>
+
+        <!-- Tests run the plugin through the Vert.x page route; Angular is not on the test path because its
+             NGApplication is also a page and would collide with the base page on the "/" binding in scan mode -->
+        <dependency>
+            <groupId>com.jwebmp</groupId>
+            <artifactId>jwebmp-vertx</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 
-    <scm>
-        <url>https://github.com/GedMarc?tab=repositories</url>
-    </scm>
-
-    <ciManagement>
-        <system>TeamCity</system>
-        <url>http://jwebmp.com/teamcity</url>
-    </ciManagement>
-
     <properties>
         <ignore.moditect>true</ignore.moditect>
-        <flatten.pom>false</flatten.pom>
+        <project.scm.nameUrl>/JWebMP/JWebMP-PacePlugin</project.scm.nameUrl>
     </properties>
 
-    <dependencyManagement>
-        <dependencies>
-            <dependency>
-                <groupId>com.guicedee</groupId>
-                <artifactId>standalone-bom</artifactId>
-                <type>pom</type>
-                <scope>import</scope>
-                <version>${guicedee.version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>com.guicedee</groupId>
-                <artifactId>fasterxml-bom</artifactId>
-                <type>pom</type>
-                <scope>import</scope>
-                <version>${guicedee.version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>com.jwebmp</groupId>
-                <artifactId>jwebmp-bom</artifactId>
-                <type>pom</type>
-                <scope>import</scope>
-                <version>${guicedee.version}</version>
-            </dependency>
-
-        </dependencies>
-    </dependencyManagement>
-
     <build>
-        <resources>
-            <resource>
-                <directory>src/main/webapp</directory>
-                <includes>
-                    <include>**/*.js</include>
-                    <include>**/*.json</include>
-                    <include>**/*.css</include>
-                    <include>**/*.min</include>
-                    <include>**/*.html</include>
-                    <include>**/*.htm</include>
-                    <include>**/*.txt</include>
-                    <include>**/*.sql</include>
-                </includes>
-            </resource>
-            <resource>
-                <directory>src/main/java</directory>
-                <includes>
-                    <include>**/*.js</include>
-                    <include>**/*.json</include>
-                    <include>**/*.css</include>
-                    <include>**/*.min</include>
-                    <include>**/*.html</include>
-                    <include>**/*.htm</include>
-                    <include>**/*.txt</include>
-                    <include>**/*.sql</include>
-                </includes>
-            </resource>
-            <resource>
-                <directory>src/main/resources</directory>
-                <excludes>
-                    <exclude>**/*.gzip</exclude>
-                    <exclude>**/*.map</exclude>
-                    <exclude>**/*.md</exclude>
-                    <exclude>**/*.md</exclude>
-                    <exclude>**/package.json</exclude>
-                    <exclude>**/bower.json</exclude>
-                    <exclude>**/.bower.json</exclude>
-                    <exclude>**/.gitignore</exclude>
-                    <exclude>**/.jshint</exclude>
-                    <exclude>**/.jshint</exclude>
-                    <exclude>**/Gruntfile.js</exclude>
-                    <exclude>**/*.sh</exclude>
-                </excludes>
-            </resource>
-            <resource>
-                <directory>src/main/java</directory>
-                <includes>
-                    <include>**/*.java</include>
-                    <include>**/*.xml</include>
-                    <include>**/*.txt</include>
-                </includes>
-            </resource><resource>
-                <directory>jar-resources</directory>
-                <targetPath>${project.build.outputDirectory}/META-INF/resources/</targetPath>
-                <excludes>
-                    <exclude>**/*.gzip</exclude>
-                    <exclude>**/*.md</exclude>
-                    <exclude>**/*.md</exclude>
-                    <exclude>**/package.json</exclude>
-                    <exclude>**/bower.json</exclude>
-                    <exclude>**/.bower.json</exclude>
-                    <exclude>**/.gitignore</exclude>
-                    <exclude>**/.jshint</exclude>
-                    <exclude>**/.jshint</exclude>
-                    <exclude>**/Gruntfile.js</exclude>
-                    <exclude>**/*.sh</exclude>
-                </excludes>
-            </resource>
-        </resources>
-
         <plugins>
             <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>flatten-maven-plugin</artifactId>
-
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
-                    <flattenMode>ossrh</flattenMode>
-                    <flattenDependencyMode>direct</flattenDependencyMode>
-                    <detail>true</detail>
-                    <updatePomFile>true</updatePomFile>
-                    <flattenedPomFilename>flatter.pom</flattenedPomFilename>
+                    <!-- The Vert.x page test owns the Guiced context lifecycle and listener, so each class gets a fresh JVM -->
+                    <forkCount>1</forkCount>
+                    <reuseForks>false</reuseForks>
+                    <!-- Only the page test opens a listener, on an ephemeral port it sets itself -->
+                    <systemPropertyVariables>
+                        <HTTP_ENABLED>false</HTTP_ENABLED>
+                    </systemPropertyVariables>
                 </configuration>
-                <executions>
-                    <!-- enable flattening -->
-                    <execution>
-                        <id>flatten</id>
-                        <phase>verify</phase>
-                        <goals>
-                            <goal>flatten</goal>
-                        </goals>
-                    </execution>
-                    <!-- ensure proper cleanup -->
-                    <execution>
-                        <id>flatten.clean</id>
-                        <phase>clean</phase>
-                        <goals>
-                            <goal>clean</goal>
-                        </goals>
-                    </execution>
-                </executions>
+            </plugin>
+            <plugin>
+                <groupId>guiced.net.maven</groupId>
+                <artifactId>flatten-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>com.coderplus.maven.plugins</groupId>
+                <artifactId>copy-rename-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
             </plugin>
         </plugins>
     </build>

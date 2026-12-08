@@ -16,93 +16,85 @@
  */
 package com.jwebmp.plugins.pace.preloadedthemes;
 
-import com.jwebmp.core.base.references.CSSReference;
-import com.jwebmp.core.base.servlets.enumarations.RequirementsPriority;
 import com.jwebmp.plugins.pace.PaceThemeColour;
 
+import java.util.Objects;
+
 /**
- * Specifies a valid pace theme
+ * Specifies a valid pace theme.
+ * <p>
+ * Each theme is a stylesheet shipped in the {@code pace-js} npm package at
+ * {@code themes/<colour>/pace-theme-<name>.css}. The Angular build serves them from {@code node_modules}; use
+ * {@link #stylesheetPath(PaceThemeColour)} to obtain the path for the theme and colour combination you want, and
+ * see {@link com.jwebmp.plugins.pace.PaceLoaderPageConfigurator#THEME_STYLESHEET_NAME} for replacing the default.
  *
  * @author GedMarc
  */
 public enum PaceTheme
 {
-	Barbershop(new CSSReference("CSSPaceBarberShop", 1.02, "bower_components/PACE/themes/xxXXxx/pace-theme-barber-shop.min.css",
-	                            "https://cdnjs.cloudflare.com/ajax/libs/pace/1.0.2/themes/xxXXxx/pace-theme-barber-shop.min.css")),
-	BigCounter(new CSSReference("CSSPaceBigCounter", 1.02, "bower_components/PACE/themes/xxXXxx/pace-theme-big-counter.min.css",
-	                            "https://cdnjs.cloudflare.com/ajax/libs/pace/1.0.2/themes/xxXXxx/pace-theme-big-counter.min.css")),
-	Bounce(new CSSReference("CSSPaceBounce", 1.02, "bower_components/PACE/themes/xxXXxx/pace-theme-bounce.min.css",
-	                        "https://cdnjs.cloudflare.com/ajax/libs/pace/1.0.2/themes/xxXXxx/pace-theme-bounce.min.css")),
-	CenterAtom(new CSSReference("CSSPaceCenterAtom", 1.02, "bower_components/PACE/themes/xxXXxx/pace-theme-center-atom.min.css",
-	                            "https://cdnjs.cloudflare.com/ajax/libs/pace/1.0.2/themes/xxXXxx/pace-theme-center-atom.min.css")),
-	CenterCircle(new CSSReference("CSSPaceCenterCircle", 1.02, "bower_components/PACE/themes/xxXXxx/pace-theme-center-circle.min.css",
-	                              "https://cdnjs.cloudflare.com/ajax/libs/pace/1.0.2/themes/xxXXxx/pace-theme-center-circle.min.css")),
-	CenterRader(new CSSReference("CSSPaceCenterRader", 1.02, "bower_components/PACE/themes/xxXXxx/pace-theme-center-rader.min.css",
-	                             "https://cdnjs.cloudflare.com/ajax/libs/pace/1.0.2/themes/xxXXxx/pace-theme-center-radar.min.css")),
-	CenterSimple(new CSSReference("CSSPaceCenterSimple", 1.02, "bower_components/PACE/themes/xxXXxx/pace-theme-center-simple.min.css",
-	                              "https://cdnjs.cloudflare.com/ajax/libs/pace/1.0.2/themes/xxXXxx/pace-theme-center-simple.min.css")),
-	CornerIndicator(new CSSReference("CSSPaceCornerIndicator", 1.02, "bower_components/PACE/themes/xxXXxx/pace-theme-corner-indicator.min.css",
-	                                 "https://cdnjs.cloudflare.com/ajax/libs/pace/1.0.2/themes/xxXXxx/pace-theme-corner-indicator.min.css")),
-	FillLeft(new CSSReference("CSSPaceFillLeft", 1.02, "bower_components/PACE/themes/xxXXxx/pace-theme-fill-left.min.css",
-	                          "https://cdnjs.cloudflare.com/ajax/libs/pace/1.0.2/themes/xxXXxx/pace-theme-fill-left.min.css")),
-	Flash(new CSSReference("CSSPaceFlash", 1.02, "bower_components/PACE/themes/xxXXxx/pace-theme-flash.min.css",
-	                       "https://cdnjs.cloudflare.com/ajax/libs/pace/1.0.2/themes/xxXXxx/pace-theme-flash.min.css")),
-	FlatTop(new CSSReference("CSSPaceFlatTop", 1.02, "bower_components/PACE/themes/xxXXxx/pace-theme-flat-top.min.css",
-	                         "https://cdnjs.cloudflare.com/ajax/libs/pace/1.0.2/themes/xxXXxx/pace-theme-flat-top.min.css")),
-	LoadingProgressBar(new CSSReference("CSSPaceLoadingProgressBar", 1.02, "bower_components/PACE/themes/xxXXxx/pace-theme-loading-bar.min.css",
-	                                    "https://cdnjs.cloudflare.com/ajax/libs/pace/1.0.2/themes/xxXXxx/pace-theme-loading-bar.min.css")),
-	MacOSX(new CSSReference("CSSPaceMacOSX", 1.02, "bower_components/PACE/themes/xxXXxx/pace-theme-macosx.min.css",
-	                        "https://cdnjs.cloudflare.com/ajax/libs/pace/1.0.2/themes/xxXXxx/pace-theme-mac-osx.min.css")),
-	Minimal(new CSSReference("CSSPaceMinimal", 1.02, "bower_components/PACE/themes/xxXXxx/pace-theme-minimal.min.css",
-	                         "https://cdnjs.cloudflare.com/ajax/libs/pace/1.0.2/themes/xxXXxx/pace-theme-minimal.min.css"));
+	Barbershop("barber-shop"),
+	BigCounter("big-counter"),
+	Bounce("bounce"),
+	CenterAtom("center-atom"),
+	CenterCircle("center-circle"),
+	/**
+	 * Kept for source compatibility, the upstream theme is spelled radar
+	 *
+	 * @deprecated use {@link #CenterRadar}
+	 */
+	@Deprecated
+	CenterRader("center-radar"),
+	CenterRadar("center-radar"),
+	CenterSimple("center-simple"),
+	CornerIndicator("corner-indicator"),
+	FillLeft("fill-left"),
+	Flash("flash"),
+	FlatTop("flat-top"),
+	LoadingProgressBar("loading-bar"),
+	MacOSX("mac-osx"),
+	Material("material"),
+	Minimal("minimal");
 
-	private CSSReference CSSReference;
+	/**
+	 * The package folder that holds the stylesheets, relative to the Angular workspace
+	 */
+	public static final String PACKAGE_ROOT = "node_modules/pace-js";
+
+	private final String fileStem;
 	private PaceThemeColour themeColour = PaceThemeColour.Red;
 
-	/**
-	 * Gets a pace theme
-	 *
-	 * @param CSSReference
-	 */
-	PaceTheme(CSSReference CSSReference)
+	PaceTheme(String fileStem)
 	{
-		this.CSSReference = CSSReference;
-		this.CSSReference.setPriority(RequirementsPriority.First);
-		this.CSSReference.setCanMinifyAtRemote(false);
-		CSSReference.setSortOrder(5);
+		this.fileStem = fileStem;
 	}
 
 	/**
-	 * Returns the CSS Reference for pace and the theme
+	 * Returns the stylesheet path for this theme in the given colour
 	 *
-	 * @return
+	 * @param colour the colour variant, never null
+	 *
+	 * @return the path relative to the Angular workspace
 	 */
-	public CSSReference getCSSReference()
+	public String stylesheetPath(PaceThemeColour colour)
 	{
-		CSSReference.setRemoteReference(CSSReference.getRemoteReference()
-		                                            .replaceAll("xxXXxx", themeColour.toString()));
-		CSSReference.setLocalReference(CSSReference.getLocalReference()
-		                                           .replaceAll("xxXXxx", themeColour.toString()));
-		return CSSReference;
+		Objects.requireNonNull(colour, "colour");
+		return PACKAGE_ROOT + "/themes/" + colour + "/pace-theme-" + fileStem + ".css";
 	}
 
 	/**
-	 * Sets the CSS Reference for the pace theme
+	 * Returns the stylesheet path for this theme in its current colour
 	 *
-	 * @param CSSReference
-	 *
-	 * @return
+	 * @return the path relative to the Angular workspace
 	 */
-	public PaceTheme setCSSReference(CSSReference CSSReference)
+	public String getStylesheetPath()
 	{
-		this.CSSReference = CSSReference;
-		return this;
+		return stylesheetPath(themeColour);
 	}
 
 	/**
 	 * Gets the pace theme colour applied
 	 *
-	 * @return
+	 * @return the colour, red by default
 	 */
 	public PaceThemeColour getThemeColour()
 	{
@@ -112,13 +104,13 @@ public enum PaceTheme
 	/**
 	 * Sets the pace theme colour applied
 	 *
-	 * @param themeColour
+	 * @param themeColour the colour, never null
 	 *
-	 * @return
+	 * @return this theme
 	 */
 	public PaceTheme setThemeColour(PaceThemeColour themeColour)
 	{
-		this.themeColour = themeColour;
+		this.themeColour = Objects.requireNonNull(themeColour, "themeColour");
 		return this;
 	}
 

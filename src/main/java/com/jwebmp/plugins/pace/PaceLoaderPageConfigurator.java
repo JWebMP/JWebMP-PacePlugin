@@ -16,48 +16,81 @@
  */
 package com.jwebmp.plugins.pace;
 
-import com.jwebmp.core.FileTemplates;
-import com.jwebmp.core.Page;
+import com.jwebmp.core.base.angular.client.annotations.angularconfig.NgScript;
+import com.jwebmp.core.base.angular.client.annotations.angularconfig.NgStyleSheet;
+import com.jwebmp.core.base.angular.client.annotations.typescript.TsDependency;
+import com.jwebmp.core.base.html.Script;
 import com.jwebmp.core.plugins.PluginInformation;
 import com.jwebmp.core.plugins.PluginStatus;
+import com.jwebmp.core.services.IPage;
 import com.jwebmp.core.services.IPageConfigurator;
-import com.jwebmp.plugins.pace.preloadedthemes.PaceTheme;
-
 import jakarta.validation.constraints.NotNull;
 
 /**
+ * Registers the {@code pace-js} npm package, its script and the default theme with the Angular build, and renders
+ * the configured {@link PaceLoaderOptions} as {@code window.paceOptions} ahead of the Pace script.
+ * <p>
+ * The default theme is {@code flash} in red (the previous Java default). To use another theme or colour, declare a
+ * replacement stylesheet on any class the Guiced scan or page configurator discovery can see:
+ * <pre>{@code
+ * @NgStyleSheet(value = "node_modules/pace-js/themes/blue/pace-theme-bounce.css",
+ *                replaces = PaceLoaderPageConfigurator.THEME_STYLESHEET_NAME)
+ * }</pre>
+ * {@link com.jwebmp.plugins.pace.preloadedthemes.PaceTheme#stylesheetPath(PaceThemeColour)} returns the valid path for
+ * every theme and colour.
+ * <p>
+ * Pace wraps {@code XMLHttpRequest}, {@code WebSocket} and the history API globally, so it also observes the Vert.x
+ * STOMP bridge and Angular router navigation. Use {@link PaceLoaderOptions#setTrackWebSockets(boolean)} to stop a
+ * long-lived socket from holding the bar open.
+ *
  * @author GedMarc
  * @since 13 Feb 2017
  */
 @PluginInformation(pluginName = "Pace Loader",
 		pluginUniqueName = "pace-loader",
 		pluginDescription = "Pace is a Javascript and CSS library to automatically add beautiful progress and activity indicators for page loads and ajax navigation",
-		pluginVersion = "1.2.3",
+		pluginVersion = "1.3.1",
 		pluginDependancyUniqueIDs = "",
 		pluginCategories = "js, loader, pace",
 		pluginSubtitle = "Automatically add a progress bar to your site",
-		pluginGitUrl = "https://github.com/GedMarc/JWebMP-PacePlugin",
+		pluginGitUrl = "https://github.com/JWebMP/JWebMP-PacePlugin",
 		pluginSourceUrl = "https://github.com/CodeByZach/pace",
-		pluginWikiUrl = "https://github.com/GedMarc/JWebMP-PacePlugin/wiki",
+		pluginWikiUrl = "https://github.com/JWebMP/JWebMP-PacePlugin/wiki",
 		pluginOriginalHomepage = "https://codebyzach.github.io/pace/",
-		pluginDownloadUrl = "https://mvnrepository.com/artifact/com.jwebmp.plugins.javascript/jwebmp-pace-loader",
+		pluginDownloadUrl = "https://mvnrepository.com/artifact/com.jwebmp.plugins/pace",
 		pluginIconUrl = "",
 		pluginIconImageUrl = "",
-		pluginLastUpdatedDate = "2020/12/14",
-		pluginGroupId = "com.jwebmp.plugins.javascript",
-		pluginArtifactId = "jwebmp-pace-loader",
+		pluginLastUpdatedDate = "2026/12/09",
+		pluginGroupId = "com.jwebmp.plugins",
+		pluginArtifactId = "pace",
 		pluginModuleName = "com.jwebmp.plugins.pace",
-		pluginStatus = PluginStatus.Released
-		
+		pluginStatus = PluginStatus.DevelopmentStarted
 )
+@TsDependency(value = "pace-js", version = "^1.3.1")
+@NgScript(name = PaceLoaderPageConfigurator.SCRIPT_NAME, value = "node_modules/pace-js/pace.min.js", sortOrder = 1)
+@NgStyleSheet(name = PaceLoaderPageConfigurator.THEME_STYLESHEET_NAME,
+		value = "node_modules/pace-js/themes/red/pace-theme-flash.css", sortOrder = 1)
 public class PaceLoaderPageConfigurator
 		implements IPageConfigurator<PaceLoaderPageConfigurator>
 {
 	/**
+	 * The name of the Pace script asset
+	 */
+	public static final String SCRIPT_NAME = "Pace";
+	/**
+	 * The name of the theme stylesheet asset; use it as {@code replaces} to change the theme
+	 */
+	public static final String THEME_STYLESHEET_NAME = "Pace Theme";
+	/**
+	 * The statement the options are rendered into
+	 */
+	public static final String OPTIONS_ASSIGNMENT = "window.paceOptions = ";
+
+	/**
 	 * If this configurator is enabled
 	 */
 	private static boolean enabled = true;
-	private static PaceTheme paceTheme = PaceTheme.Flash;
+	private static PaceLoaderOptions<?> options;
 
 	public PaceLoaderPageConfigurator()
 	{
@@ -65,11 +98,11 @@ public class PaceLoaderPageConfigurator
 	}
 
 	/**
-	 * Method isEnabled returns the enabled of this AngularAnimatedChangePageConfigurator object.
+	 * Method isEnabled returns the enabled of this PaceLoaderPageConfigurator object.
 	 * <p>
 	 * If this configurator is enabled
 	 *
-	 * @return the enabled (type boolean) of this AngularAnimatedChangePageConfigurator object.
+	 * @return the enabled (type boolean) of this PaceLoaderPageConfigurator object.
 	 */
 	public static boolean isEnabled()
 	{
@@ -77,66 +110,64 @@ public class PaceLoaderPageConfigurator
 	}
 
 	/**
-	 * Method setEnabled sets the enabled of this AngularAnimatedChangePageConfigurator object.
-	 * <p>
-	 * If this configurator is enabled
+	 * Method setEnabled sets the enabled of this PaceLoaderPageConfigurator object.
 	 *
 	 * @param mustEnable
-	 * 		the enabled of this AngularAnimatedChangePageConfigurator object.
+	 * 		the enabled of this PaceLoaderPageConfigurator object.
 	 */
 	public static void setEnabled(boolean mustEnable)
 	{
 		PaceLoaderPageConfigurator.enabled = mustEnable;
 	}
 
-	@SuppressWarnings("unused")
-	public static PaceTheme getPaceTheme()
+	/**
+	 * @return the options rendered as {@code window.paceOptions}, or null when the Pace defaults apply
+	 */
+	public static PaceLoaderOptions<?> getOptions()
 	{
-		return PaceLoaderPageConfigurator.paceTheme;
+		return PaceLoaderPageConfigurator.options;
 	}
 
-	public static void setPaceTheme(PaceTheme paceTheme)
+	/**
+	 * Sets the options rendered as {@code window.paceOptions}
+	 *
+	 * @param options
+	 * 		the options, or null to leave the Pace defaults in place
+	 */
+	public static void setOptions(PaceLoaderOptions<?> options)
 	{
-		PaceLoaderPageConfigurator.paceTheme = paceTheme;
+		PaceLoaderPageConfigurator.options = options;
 	}
 
 	@NotNull
 	@Override
-	public Page<?> configure(Page<?> page)
+	public IPage<?> configure(IPage<?> page)
 	{
-		StringBuilder beforeTemplate = FileTemplates.getTemplateVariables()
-				.get("BEFORE_AJAX_CALL;");
-		if (beforeTemplate == null)
+		PaceLoaderOptions<?> configured = PaceLoaderPageConfigurator.options;
+		if (configured == null)
 		{
-			beforeTemplate = new StringBuilder();
+			return page;
 		}
-		StringBuilder afterTemplate = FileTemplates.getTemplateVariables()
-				.get("AFTER_AJAX_CALL;");
-		if (afterTemplate == null)
+		String rendered = configured.toString();
+		if (rendered.isBlank())
 		{
-			afterTemplate = new StringBuilder();
+			return page;
 		}
-		if(!beforeTemplate.toString().contains("Pace.options.ajax.trackWebSockets"))
+		String statement = OPTIONS_ASSIGNMENT + rendered + ";";
+		boolean present = page.getHead()
+				.getChildren()
+				.stream()
+				.anyMatch(child -> child instanceof Script<?, ?> script &&
+						script.getText(0)
+								.toString()
+								.contains(OPTIONS_ASSIGNMENT));
+		if (!present)
 		{
-			FileTemplates.getTemplateVariables()
-					.put("BEFORE_AJAX_CALL;",
-							beforeTemplate.append("Pace.options.ajax.trackWebSockets = false;")
-									.append("\n")
-									.append("\tPace.track(function(){")
-									.append("\n"));
-			FileTemplates.getTemplateVariables()
-					.put("AFTER_AJAX_CALL;", afterTemplate.append("});")
-							.append("\n"));
-
+			Script<?, ?> script = new Script<>();
+			script.setJavascript(statement);
+			page.getHead()
+					.add(script);
 		}
-
-		page.getBody().addJavaScriptReference(PaceLoaderReferencePool.PaceLoader.getJavaScriptReference());
-		if(paceTheme == null) {
-			page.getBody().addCssReference(PaceLoaderReferencePool.PaceLoader.getCssReference());
-		}
-
-		page.getBody().addCssReference(paceTheme.getCSSReference());
-
 		return page;
 	}
 
