@@ -16,3 +16,5 @@ persistence.xml
 *.iml
 /.idea/
 /logs/
+/flatter.pom
+/dependency-reduced-pom.xml
